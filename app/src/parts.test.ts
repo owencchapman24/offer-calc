@@ -107,9 +107,10 @@ describe("4a: days off, and unused vacation paid when you leave", () => {
     const text = words(renderAlone(ca));
     expect(text).toContain("It gives 15 vacation days a year and you'd take 11, so 4 bank each year; California requires unused vacation be paid "
       + "when you leave.");
-    // A-4's first last day, Jan 12, 2027: 184 of year 1's 365 days worked, 4 × 184 ÷ 365 = 2.016438 days, × 110,000 ÷ 260 = 853.11.
+    // A-4's first last day, Jan 12, 2027: 184 of year 1's 365 days worked, 4 × 184 ÷ 365 = 2.016438 days, × 110,000 ÷ 260 = 853.11,
+    // kept unrounded as its work multiplies out (853.1084...), so it's rounded once where it's shown.
     const p = ca.own!.leave!.panels.A!;
-    expect(p.vacation).toMatchObject({ banked: expect.closeTo((4 * 184) / 365, 9), paid: 853.11, annual: 110_000 });
+    expect(p.vacation).toMatchObject({ banked: expect.closeTo((4 * 184) / 365, 9), paid: expect.closeTo((110_000 * 2.016438) / 260, 9), annual: 110_000 });
     expect(text).toContain("with $853 before tax for 2.02 days of unused vacation paid out,");
     const vac = derive("vac.A", ca);
     footsAsDisplayed("vac.A", vac);

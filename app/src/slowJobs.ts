@@ -11,6 +11,7 @@ import type {
   BreakevenRequest, CursorRequest, LeaveCurve, LeavePanel, LeaveRequest, OfferTerms, SlowResponse, TaxRun, TermsRequest, TieRow, WorkOffer,
   WorkRequest,
 } from "./protocol";
+import { vacationShown } from "./footing";
 
 // The slow lane's jobs (docs/ui-design.md §3.4, §4.5, §4.6, §4.8): generators that the worker's runner
 // (jobs.ts) steps a chunk at a time, about 8 ms each, so an edit never waits behind them and a newer
@@ -135,7 +136,10 @@ function panelFor(req: CursorRequest, o: CursorRequest["offers"][number], day: n
     unvestedRsuForfeited: r.leave!.unvestedRsuForfeited,
     next: nextCliff(o, req.household, req.leaveDate, { ...options, years: cliffYears(o.startDate, day) }, { skip: proratedStep }).next,
     warnings: r.warnings.filter((w) => w.code === "bonusForfeited" || w.code === "clawbackFica" || w.code === "commissionForfeited"),
-    vacation: { ...r.leave!.vacation, annual: payout?.detail.kind === "vacationPayout" ? payout.detail.annual : null },
+    // Paid as its work multiplies out, rounded once where it's shown (the engine's is rounded to the cent first).
+    vacation: payout?.detail.kind === "vacationPayout"
+      ? { ...r.leave!.vacation, paid: vacationShown(payout.detail.annual, payout.detail.days, payout.detail.workdays), annual: payout.detail.annual }
+      : { ...r.leave!.vacation, annual: null },
     esppRefund: r.leave!.esppRefund,
     commission: r.leave!.commission ? {
       after: r.events.flatMap((e) => (e.detail.kind === "commission" && e.date > req.leaveDate ? [{ date: e.date, gross: e.gross, period: e.detail.period,
