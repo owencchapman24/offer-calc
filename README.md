@@ -6,6 +6,8 @@ whole breakdown; add a second or a third, and a comparison appears beside each o
 
 **Live:** https://offer-calc.vercel.app
 
+**Built with:** React and TypeScript on Vite, tested with Vitest, Playwright and axe, and deployed on Vercel as a static site.
+
 ![Offer Calc with one illustrative sample offer, a New York bank: its inputs on the left, and its bottom line pinned on the right, about $7,564 a month over a 4-year stay after tax and rent, in New York dollars, split into money to spend and money saved](docs/screenshot.png)
 
 *The sample offers are illustrative inputs, not market data.*
