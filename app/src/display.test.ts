@@ -347,4 +347,67 @@ describe("the page, for the cases the nightly fuzz run found", () => {
     expect(shownFigures(p.html).get("vac.A")?.every((t) => t.includes("7,660"))).toBe(true);
     for (const [id, d] of p.derivations) footsAsDisplayed(id, d);
   }, 60_000);
+
+  // FUZZ_SEED=849878235 (2026-12-11): A starts May 25, 2027 and works 170.54 hours of a 1-year stay, $34,057.70 after rent and
+  // prices: $34,057.70 ÷ 170.54 = $199.705, so $199.71. The engine divided the unrounded total by the unrounded hours and got
+  // $199.70, which the page showed under work that came to $199.705. Per hour is now the total as shown ÷ the hours as shown,
+  // rounded once.
+  const PER_HOUR_ROUNDED_FROM_UNROUNDED: Case = {
+    today: "2026-07-01",
+    household: { filingStatus: "single", spouseWages: 0, otherWagesThisYear: 0, stayYears: 1, pricesIn: "00000", healthUsage: "low" },
+    offers: [
+      { place: { area: "37980", state: "PA", city: null }, draft: {
+        label: "Generated",
+        residence: { state: "PA", nyc: false, philadelphia: false },
+        employerState: null,
+        startDate: "2027-05-25",
+        salary: { annual: 127_500, raise: { bear: 0, base: 0, bull: 0 }, raiseOn: null, promotions: [] },
+        bonus: { basis: "fixed", amount: { bear: 0, base: 0, bull: 0 }, amounts: [], payOn: { month: 1, day: 1 },
+          periodStart: { month: 1, day: 1 }, cutoff: null, firstPayoutGuaranteed: null, mustBeEmployedOnPayDate: null },
+        commission: { basis: null, amount: null, amounts: [], period: null, payAfterDays: null, mustBeEmployedOnPayDate: null, draw: null },
+        cashAwards: [{ label: "Award 1", amount: 40_500, paidOn: null, clawback: null }],
+        equity: { grants: [], priceGrowth: { bear: 0, base: 0, bull: 0 }, refreshers: null },
+        espp: { contributionPct: 0, eligiblePay: null, discount: null, lookback: null, offeringMonths: 6, purchasesPerOffering: null,
+          offeringsStart: { month: 1, day: 1 }, eligibleFrom: "2027-05-26" },
+        retirement: null,
+        health: { premium: 0, outOfPocket: { low: 0, medium: 0, high: 0 }, oopMax: null, employeeHsa: null, employerHsa: null,
+          coverage: null },
+        perks: { section127: null, commuterMonthly: null },
+        otherBenefits: null,
+        hours: { weekly: { bear: 35, base: 35, bull: 35 } },
+        timeOff: { vacation: null, holidays: null, sick: null, policy: null, gives: null, cap: null, payout: null },
+        costOfLiving: { area: "37980", monthlyRent: 4750, rentGrowth: 0 },
+      } },
+      { place: { area: "35620", state: "NY", city: "nyc" }, draft: {
+        label: "Generated",
+        residence: { state: "NY", nyc: true, philadelphia: false },
+        employerState: null,
+        startDate: "2026-07-01",
+        salary: { annual: 30_000, raise: null, raiseOn: null, promotions: [{ on: "2027-01-17", stepUp: 0, scenarios: null }] },
+        bonus: { basis: null, amount: { bear: 0, base: 0, bull: 0 }, amounts: [], payOn: null, periodStart: null, cutoff: null,
+          firstPayoutGuaranteed: null, mustBeEmployedOnPayDate: null },
+        commission: { basis: null, amount: { bear: 0, base: 0, bull: 0 }, amounts: [], period: "month", payAfterDays: 0,
+          mustBeEmployedOnPayDate: null, draw: null },
+        cashAwards: [],
+        equity: { grants: [], priceGrowth: null, refreshers: null },
+        espp: { contributionPct: 0, eligiblePay: null, discount: 0, lookback: null, offeringMonths: 6, purchasesPerOffering: null,
+          offeringsStart: { month: 1, day: 1 }, eligibleFrom: "2026-07-02" },
+        retirement: "none",
+        health: "none",
+        perks: { section127: null, commuterMonthly: null },
+        otherBenefits: null,
+        hours: { weekly: { bear: 35, base: 35, bull: 35 } },
+        timeOff: { vacation: null, holidays: null, sick: 0, policy: null, gives: 0, cap: 0, payout: null },
+        costOfLiving: { area: "35620", monthlyRent: 0, rentGrowth: null },
+      } },
+    ],
+  };
+
+  it("per hour a hair over a half cent: worked from the total and hours as shown, so it reads $199.71 and its work foots", () => {
+    const p = page(PER_HOUR_ROUNDED_FROM_UNROUNDED, "perHour")!;
+    const ph = p.derivations.get("ph.A")!;
+    expect(ph.lines.map((l) => l.value)).toEqual(["34,058", "170.54", "$199.71"]);
+    expect(shownFigures(p.html).get("ph.A")?.every((t) => t.includes("199.71"))).toBe(true);
+    for (const [id, d] of p.derivations) footsAsDisplayed(id, d);
+  }, 60_000);
 });

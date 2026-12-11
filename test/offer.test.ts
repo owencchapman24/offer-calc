@@ -1308,6 +1308,8 @@ describe("stay length: window hours, per month, and the horizon sweep", () => {
     expect(h.rows.map((r) => Math.round(r.leads.cash!.perMonth!))).toEqual([1_376, 1_177, 1_373, 1_733]);
     // At the default 48.2 weeks a year: 50 weeks' 21.85, 21.66 and 41.32, x 50 / 48.2 (hours fall in proportion), to the cent.
     expect(h.rows[2].values.perHour).toEqual([22.66, 22.47, 42.86]);
+    // Per hour is the total as reported ÷ the hours as reported, rounded once, so the page's work on it foots to the cent.
+    for (const r of h.rows) r.values.perHour!.forEach((v, i) => expect(v).toBe(Math.round((r.nominal[h.perHourOf]![i] / r.hours![i]) * 100) / 100));
   });
   it("each row carries the annuity factor its per-month figures divide by", () => {
     // The 1-year factor from the hand-checked per-month test; and margin / factor is perMonth, to the cent.

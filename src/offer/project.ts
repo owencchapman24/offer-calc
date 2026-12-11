@@ -540,6 +540,10 @@ export function projectScenario(offer: OfferInput, household: Household, options
     }
   }
   const colNominal = col ? colSum((f) => inWindow(f.day)) : undefined;
+  // Per hour is the total as reported ÷ the hours as reported, rounded once, so the page's
+  // "total ÷ hours = per hour" works out to the cent from the figures it shows.
+  const shownHours = round2(windowHours);
+  const perHourFrom = (total: number) => round2(round2(total) / shownHours);
 
   const windowTotals: ScenarioResult["window"] = {
     start: fromDays(windowStart),
@@ -557,12 +561,12 @@ export function projectScenario(offer: OfferInput, household: Household, options
         ...(valuation !== undefined ? { presentValue: colRounded(colSum((f) => inWindow(f.day), (day) => discount(day)!)) } : {}),
       },
     } : {}),
-    ...(hours ? { hours: round2(windowHours) } : {}),
-    ...(windowHours > 0 ? {
+    ...(hours ? { hours: shownHours } : {}),
+    ...(shownHours > 0 ? {
       perHour: {
-        afterTaxComp: round2(nominal.m.afterTaxComp / windowHours),
-        totalRewards: round2(nominal.m.totalRewards / windowHours),
-        ...(colNominal ? { colAdjustedTotal: round2(colNominal.total / windowHours) } : {}),
+        afterTaxComp: perHourFrom(nominal.m.afterTaxComp),
+        totalRewards: perHourFrom(nominal.m.totalRewards),
+        ...(colNominal ? { colAdjustedTotal: perHourFrom(colNominal.total) } : {}),
       },
     } : {}),
   };

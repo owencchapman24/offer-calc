@@ -238,8 +238,9 @@ to pick.
 - **The year figures as shown:** every figure is rounded once, where it's worked out, and a subtotal is the sum of the rounded items
   above it, so every column adds up as displayed and a figure shown in two places is one figure (`footing.ts`). Every Show the work
   foots as displayed exactly (`footsAsDisplayed`); a present value's total stays the engine's, with one line taking the rounding
-  (`shownPv`); "a month" is the gap as shown ÷ the annuity factor as shown, rounded once (`monthOf`). Apply this to anything new
-  that adds up, CSV and the copied document included; don't change it without the user.
+  (`shownPv`); "a month" is the gap as shown ÷ the annuity factor as shown, rounded once (`monthOf`); per hour is the window's total as
+  reported ÷ its hours as reported, rounded once (`project.ts`). Apply this to anything new that adds up, CSV and the copied
+  document included; don't change it without the user.
 - **Tickmarks:** every figure is a button with a tickmark kind, a methodology section and a derivation (`metrics.test.ts`); every
   default shows as a real value with a `D` tickmark, every estimate with an `E`.
 - **Hooks:** every dependency list is complete (`npm run lint`). One left out on purpose has `// eslint-disable-next-line
