@@ -407,7 +407,10 @@ describe("the page, for the cases the nightly fuzz run found", () => {
     const p = page(PER_HOUR_ROUNDED_FROM_UNROUNDED, "perHour")!;
     const ph = p.derivations.get("ph.A")!;
     expect(ph.lines.map((l) => l.value)).toEqual(["34,058", "170.54", "$199.71"]);
-    expect(shownFigures(p.html).get("ph.A")?.every((t) => t.includes("199.71"))).toBe(true);
+    // The rank list shows it to the cent; By year's "per hour" link to the same work has no figure, so every figure shown agrees.
+    const shown = shownFigures(p.html).get("ph.A") ?? [];
+    expect(shown.some((t) => t.includes("199.71"))).toBe(true);
+    for (const t of shown) expect(sameFigure(t, "$199.71"), t).toBe(true);
     for (const [id, d] of p.derivations) footsAsDisplayed(id, d);
   }, 60_000);
 });
