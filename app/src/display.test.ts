@@ -300,4 +300,51 @@ describe("the page, for the cases the nightly fuzz run found", () => {
     expect(repay.notes[0]).toMatch(/the largest, Award 2, takes the rounding.*\$34,285\.71/);
     for (const [id, d] of p.derivations) footsAsDisplayed(id, d);
   }, 60_000);
+
+  // FUZZ_SEED=50934323 (2026-12-04): A, in Massachusetts (which requires unused vacation be paid), leaves on L-4's first last day,
+  // Jul 11, 2027, with 6.540984 days banked at $304,500 a year: 304,500 × 6.540984 ÷ 260 = $7,660.4986. The engine rounds it to the
+  // cent, $7,660.50, and the page rounded that again, to $7,661, where its work said $7,660. It's now rounded once (vacationShown).
+  const VACATION_ROUNDED_TWICE: Case = {
+    today: "2026-08-16",
+    household: { filingStatus: "single", spouseWages: 0, otherWagesThisYear: 1_000, stayYears: 1, pricesIn: "00000", healthUsage: "low" },
+    offers: [
+      { place: { area: "14460", state: "MA", city: null }, draft: {
+        label: "Generated", residence: { state: "MA", nyc: false, philadelphia: false }, employerState: null, startDate: "2027-03-01",
+        salary: { annual: 304_500, raise: null, raiseOn: null, promotions: [] },
+        bonus: { basis: null, amount: { bear: 0, base: 0, bull: 0 }, amounts: [], payOn: { month: 1, day: 1 }, periodStart: null,
+          cutoff: { month: 1, day: 1 }, firstPayoutGuaranteed: null, mustBeEmployedOnPayDate: null },
+        commission: { basis: null, amount: null, amounts: [], period: null, payAfterDays: null, mustBeEmployedOnPayDate: null, draw: null },
+        cashAwards: [], equity: { grants: [], priceGrowth: null, refreshers: null }, espp: "none",
+        retirement: { contributionPct: 0, type: null, eligiblePay: null, match: [{ upToPct: 0.01, rate: 0.5 }], nonElectivePct: null, vesting: null,
+          vestingService: null },
+        health: "none", perks: { section127: null, commuterMonthly: null }, otherBenefits: [{ label: "Benefit 1", annual: 0, taxable: null }],
+        hours: { weekly: null },
+        timeOff: { vacation: null, holidays: null, sick: null, policy: null, gives: 29, cap: null, payout: null },
+        costOfLiving: { area: "14460", monthlyRent: 800, rentGrowth: null },
+      } },
+      { place: { area: "35620", state: "NY", city: "nyc" }, draft: {
+        label: "Generated", residence: { state: "NY", nyc: true, philadelphia: false }, employerState: null, startDate: "2027-01-12",
+        salary: { annual: 30_000, raise: null, raiseOn: null, promotions: [] },
+        bonus: { basis: "fixed", amount: { bear: 0, base: 0, bull: 0 }, amounts: [], payOn: { month: 1, day: 1 }, periodStart: null, cutoff: null,
+          firstPayoutGuaranteed: null, mustBeEmployedOnPayDate: null },
+        commission: { basis: null, amount: null, amounts: [], period: null, payAfterDays: null, mustBeEmployedOnPayDate: null, draw: null },
+        cashAwards: [],
+        equity: { grants: [{ label: "New-hire RSUs", value: 5_000, grantDate: null, vestStart: null, schedule: { tranches: null, vestDates: null } }],
+          priceGrowth: null, refreshers: null },
+        espp: "none", retirement: "none", health: "none", perks: { section127: null, commuterMonthly: null },
+        otherBenefits: [{ label: "Benefit 1", annual: 0, taxable: null }], hours: { weekly: { bear: 35, base: 35, bull: 35 } },
+        timeOff: { vacation: null, holidays: null, sick: null, policy: null, gives: null, cap: null, payout: null },
+        costOfLiving: { area: "35620", monthlyRent: 0, rentGrowth: null },
+      } },
+    ],
+  };
+
+  it("unused vacation a hair under a half dollar: rounded once, so it reads $7,660 on the page and in its work, which foots", () => {
+    const p = page(VACATION_ROUNDED_TWICE, "cash")!;
+    const vac = p.derivations.get("vac.A")!;
+    expect(vac.lines.map((l) => l.value)).toEqual(["304,500", "6.540984", "260", "7,660"]);
+    expect(derive("kept.A", p.ctx).lines.find((l) => l.label === "Unused vacation paid out")?.value).toBe("7,660");
+    expect(shownFigures(p.html).get("vac.A")?.every((t) => t.includes("7,660"))).toBe(true);
+    for (const [id, d] of p.derivations) footsAsDisplayed(id, d);
+  }, 60_000);
 });

@@ -17,6 +17,14 @@ const R = (x: number) => Math.round(x) + 0;
 /** Adds amounts to the cent, exactly. */
 export const addCents = (xs: number[]) => xs.reduce((s, x) => s + Math.round(x * 100), 0) / 100;
 
+/**
+ * Unused vacation paid on the last day, as its work multiplies out (L-4 and A-4, 4a): the salary as shown (to the cent) × the days
+ * banked as shown (to 6 decimals) ÷ the workdays, rounded once where it's shown. The engine's figure is rounded to the cent first, so
+ * $7,660.4986 could read $7,661 where its work said $7,660 (the nightly fuzz run, 2026-12-04, FUZZ_SEED=50934323; audit C13's pattern).
+ */
+export const vacationShown = (annual: number, banked: number, workdays: number) =>
+  ((Math.round(annual * 100) / 100) * Number(banked.toFixed(6))) / workdays;
+
 // ---- BEA's indexes, with enough decimals to foot -----------------------------------------------------
 
 /** BEA's weight for housing rents: non-housing prices are (all items − 0.16 × housing) ÷ 0.84. */
